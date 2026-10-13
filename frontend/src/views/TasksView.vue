@@ -26,7 +26,7 @@
       <section class="card">
         <div class="detail-head">
           <h2>任务详情</h2>
-          <button class="link-btn close" @click="detail = null">✕ 关闭</button>
+          <button class="link-btn close" @click="closeDetail">✕ 关闭</button>
         </div>
         <WorkflowPipeline :status="nodeStatus" :revision-count="detail.revision_count || 0" />
       </section>
@@ -50,16 +50,17 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import WorkflowPipeline from '../components/WorkflowPipeline.vue'
 import StepTimeline from '../components/StepTimeline.vue'
 import ReportPanel from '../components/ReportPanel.vue'
 import HumanGate from '../components/HumanGate.vue'
-import { listTasks, getTask } from '../api'
+import { listTasks, getTask, streamUrl } from '../api'
 import { deriveStatus } from '../utils/workflow'
 
 const tasks = ref([])
 const detail = ref(null)
+let es = null
 const nodeStatus = computed(() => deriveStatus(detail.value))
 
 const statusText = (s) =>
@@ -72,14 +73,56 @@ const statusText = (s) =>
   }[s] || s)
 const shortTime = (t) => (t ? t.slice(0, 16).replace('T', ' ') : '')
 
-async function open(t) { detail.value = await getTask(t.task_id) }
-
-async function onResumed() {
-  await new Promise((r) => setTimeout(r, 1500))
-  if (detail.value) detail.value = await getTask(detail.value.task_id)
+function closeStream() {
+  if (es) { es.close(); es = null }
 }
 
-onMounted(async () => { tasks.value = await listTasks() })
+async function refreshList() {
+  tasks.value = await listTasks()
+}
+
+async function open(t) {
+  closeStream()
+  detail.value = await getTask(t.task_id)
+
+  // 订阅 SSE：步骤、审批门状态、最终报告均实时推送（含跨审批门后的恢复执行）
+  es = new EventSource(streamUrl(t.task_id))
+  es.addEventListener('snapshot', (e) => {
+    detail.value = JSON.parse(e.data)
+    if (['succeeded', 'failed'].includes(detail.value.status)) {
+      closeStream()
+      refreshList()
+    }
+  })
+  es.addEventListener('progress', (e) => {
+    const evt = JSON.parse(e.data)
+    if (evt.type === 'step' && detail.value) {
+      detail.value = {
+        ...detail.value,
+        status: 'running',
+        steps: [...(detail.value.steps || []), evt.data],
+      }
+    }
+  })
+  es.onerror = () => { /* 终态由 snapshot 判定；EventSource 会自动重连并补当前快照 */ }
+}
+
+function closeDetail() {
+  closeStream()
+  detail.value = null
+  refreshList()
+}
+
+// 人工决定提交后兜底刷新；SSE 会继续推送后续进度与下一道门
+async function onResumed() {
+  if (detail.value) {
+    await new Promise((r) => setTimeout(r, 800))
+    detail.value = await getTask(detail.value.task_id)
+  }
+}
+
+onMounted(refreshList)
+onBeforeUnmount(closeStream)
 </script>
 
 <style scoped>
