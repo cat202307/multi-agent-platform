@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: map-config
+  namespace: multi-agent-platform
+data:
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CELERY_RESULT_BACKEND: redis://redis:6379/2
+  VECTOR_DB_DIR: /app/data/vector_db
+  DEEPSEEK_BASE_URL: https://api.deepseek.com
+  DEEPSEEK_MODEL: deepseek-flash
+  PLANNER_MODEL: deepseek-v4-pro
+  DECISION_MODEL: deepseek-flash
+  ENABLE_THINKING: "false"
+  TZ: Asia/Shanghai

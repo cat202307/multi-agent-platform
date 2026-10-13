@@ -1,0 +1,31 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+
+# ===== 环境变量（含密钥，不提交） =====
+.env
+
+# ===== 数据 / 持久化 =====
+data/uploads/*
+data/vector_db/*
+!data/uploads/.gitkeep
+!data/vector_db/.gitkeep
+*.db
+*.sqlite3
+
+# ===== Node / 前端 =====
+node_modules/
+frontend/dist/
+npm-debug.log*
+
+# ===== IDE / OS =====
+.idea/
+.vscode/
+.DS_Store

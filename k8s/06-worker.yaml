@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: multi-agent-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      containers:
+        - name: worker
+          image: multi-agent-platform-api:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - celery
+            - -A
+            - app.workers.celery_app
+            - worker
+            - --loglevel=info
+            - --concurrency=2
+          envFrom:
+            - configMapRef: { name: map-config }
+            - secretRef: { name: map-secret }
+          env:
+            - name: HF_HOME
+              value: /app/data/hf-cache
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          resources:
+            requests: { cpu: "200m", memory: "512Mi" }
+            limits: { memory: "3Gi" }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: map-data }

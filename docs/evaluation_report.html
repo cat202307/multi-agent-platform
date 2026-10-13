@@ -1,0 +1,28 @@
+<html><head><meta charset="utf-8"><title>多Agent平台评测报告</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;background:#f4f7fa;color:#2c3e50;margin:0;padding:30px;}
+h1{color:#1a5276;} .sub{color:#7f8c8d;font-size:13px;margin-bottom:20px;}
+.cards{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px;}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px 20px;min-width:130px;}
+.card .v{font-size:24px;font-weight:bold;color:#2874a6;} .card .k{font-size:12px;color:#7f8c8d;margin-top:4px;}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;font-size:12.5px;}
+th,td{padding:9px 10px;border-bottom:1px solid #f0f4f8;text-align:left;}
+th{background:#1f6391;color:#fff;font-weight:normal;} td.g{max-width:280px;}
+.b{padding:2px 9px;border-radius:10px;font-size:11px;}
+.b.succeeded{background:#e9f7ef;color:#1e8449;} .b.failed{background:#fdedec;color:#c0392b;}
+h2{font-size:16px;color:#1a5276;margin-top:28px;} li{font-size:13px;margin:6px 0;line-height:1.6;}
+</style></head><body>
+<h1>多 Agent 协作平台 · 评测报告</h1>
+<div class="sub">生成时间：2026-10-12T19:37:15 · 基准用例：5 个 · 评测维度：成功率 / 审校分 / 裁判三维分 / 耗时 / 篇幅</div>
+<div class="cards">
+<div class="card"><div class="v">100.0%</div><div class="k">成功率</div></div>
+<div class="card"><div class="v">88.0</div><div class="k">平均审校分</div></div>
+<div class="card"><div class="v">88.0</div><div class="k">裁判综合分</div></div>
+<div class="card"><div class="v">89.0</div><div class="k">证据忠实</div></div>
+<div class="card"><div class="v">88.0</div><div class="k">目标覆盖</div></div>
+<div class="card"><div class="v">52.8s</div><div class="k">平均耗时</div></div>
+</div>
+<table><thead><tr><th>#</th><th>目标</th><th>状态</th><th>审校</th><th>覆盖</th><th>忠实</th><th>结构</th><th>综合</th><th>耗时</th><th>字数</th></tr></thead>
+<tbody><tr><td>1</td><td class='g'>基于企业知识库，调研混合检索与重排序的主流方案，对比优缺点，生成一份技术调研报告。</td><td><span class='b succeeded'>succeeded</span></td><td>88.0</td><td>75.0</td><td>90.0</td><td>90.0</td><td>82.0</td><td>56.0s</td><td>3680</td></tr><tr><td>2</td><td class='g'>不依赖知识库，对比 RAG 与微调（Fine-tuning）各自的适用场景，生成一份决策建议报告。</td><td><span class='b succeeded'>succeeded</span></td><td>88.0</td><td>95.0</td><td>90.0</td><td>95.0</td><td>92.0</td><td>56.0s</td><td>3621</td></tr><tr><td>3</td><td class='g'>基于企业知识库，说明 RRF 融合为什么免调参，以及它的适用前提与局限。</td><td><span class='b succeeded'>succeeded</span></td><td>88.0</td><td>95.0</td><td>85.0</td><td>95.0</td><td>90.0</td><td>56.0s</td><td>3980</td></tr><tr><td>4</td><td class='g'>调研多 Agent 系统中常见的协作模式（层级式、对等式、群体验商等），分析优劣并给出选型建议。</td><td><span class='b succeeded'>succeeded</span></td><td>88.0</td><td>90.0</td><td>85.0</td><td>95.0</td><td>88.0</td><td>48.0s</td><td>3376</td></tr><tr><td>5</td><td class='g'>基于企业知识库，给出一个 RAG 检索链路（召回→融合→重排）的工程落地步骤与评估指标。</td><td><span class='b succeeded'>succeeded</span></td><td>88.0</td><td>85.0</td><td>95.0</td><td>95.0</td><td>88.0</td><td>48.0s</td><td>3738</td></tr></tbody></table>
+<h2>裁判指出的主要问题</h2><ul><li><b>基于企业知识库，调研混合检索与重排序的主流方案，…</b>：混合检索融合方案对比仅给出归纳性权衡逻辑，未完整呈现知识库中4种方案×7维度的具体对比内容，覆盖不够充分</li><li><b>基于企业知识库，调研混合检索与重排序的主流方案，…</b>：重排序方案对比仅给出归纳性权衡逻辑，未完整呈现知识库中5种方案×5维度的具体对比内容，覆盖不够充分</li><li><b>基于企业知识库，调研混合检索与重排序的主流方案，…</b>：报告明确承认知识库实质内容仅来自单一文档且无内部落地案例与实测数据，导致调研深度和证据充分性受限</li><li><b>基于企业知识库，调研混合检索与重排序的主流方案，…</b>：SPLADE、LambdaMART、Listwise、LLM重排等方案仅标注为通用知识补充，缺乏知识库证据支撑，影响方案对比的完整性</li><li><b>不依赖知识库，对比 RAG 与微调（Fine-t…</b>：报告在证据说明中明确标注主体为通用领域知识（待核实），但部分具体数字（如加权评分、候选数10-30）未提供来源，存在无支撑的编造风险。</li><li><b>不依赖知识库，对比 RAG 与微调（Fine-t…</b>：决策框架中的加权评分表权重和分数分配主观性较强，缺乏依据说明。</li><li><b>不依赖知识库，对比 RAG 与微调（Fine-t…</b>：报告未提供实际案例或数据支撑，仅基于通用知识归纳，可能影响结论的可靠性。</li><li><b>基于企业知识库，说明 RRF 融合为什么免调参，…</b>：部分关键结论（如k=60默认值、RRF原始论文、全部局限条目）缺乏知识库直接依据，虽已标注待核实，但影响结论的坚实性。</li><li><b>基于企业知识库，说明 RRF 融合为什么免调参，…</b>：知识库仅来自单一文档，缺乏内部落地案例与实测数据，导致适用前提和局限的论证不够充分。</li><li><b>基于企业知识库，说明 RRF 融合为什么免调参，…</b>：对'免调参'的边界讨论（如k值极端影响）虽提及，但未深入量化，略显不足。</li><li><b>调研多 Agent 系统中常见的协作模式（层级式…</b>：报告明确声明无企业知识库证据支撑，所有事实性论断均标注'待核实'，证据基础薄弱，结论可靠性受限。</li><li><b>调研多 Agent 系统中常见的协作模式（层级式…</b>：九维度对比表中的评级为定性判断，缺乏量化基准或实验数据支撑。</li><li><b>调研多 Agent 系统中常见的协作模式（层级式…</b>：框架映射（如AutoGen、CrewAI、LangGraph）未经验证，可能影响选型建议的准确性。</li><li><b>调研多 Agent 系统中常见的协作模式（层级式…</b>：选型建议较为通用，未针对具体任务场景提供更细化的决策树或量化指标。</li><li><b>基于企业知识库，给出一个 RAG 检索链路（召回…</b>：评估指标仅列出命中率、MRR、nDCG，未提供具体计算公式或使用细节，覆盖不够深入</li><li><b>基于企业知识库，给出一个 RAG 检索链路（召回…</b>：工程落地步骤中数据准备、评估集构建等关键环节标注为待核实，缺乏可操作的具体指导</li><li><b>基于企业知识库，给出一个 RAG 检索链路（召回…</b>：未涉及成本、资源需求等工程落地考量</li></ul>
+</body></html>

@@ -1,0 +1,22 @@
+# 可选：通过 Ingress 暴露 API（需集群已安装 Ingress Controller，如 ingress-nginx）
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: map-ingress
+  namespace: multi-agent-platform
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: map.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 8000
