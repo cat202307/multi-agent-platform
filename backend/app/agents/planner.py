@@ -41,7 +41,10 @@ def _record(config: RunnableConfig, agent: str, title: str, detail: str) -> None
 
 
 def planner_node(state: AgentState, config: RunnableConfig) -> dict:
-    goal = state["goal"]
+    goal = state.get("goal")
+    if not goal:
+        # 通常是恢复时检查点丢失导致图从起点重跑，这里给出明确错误而非 KeyError
+        raise WorkflowError("工作流状态缺少目标（goal），可能是检查点丢失，请重新创建任务。")
     logger.info("Planner 开始拆解目标")
 
     feedback_block = ""

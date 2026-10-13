@@ -99,7 +99,20 @@ def resume_workflow_task(self, task_id: str, approved: bool, feedback: str) -> d
     task_store.publish(task_id, {"type": "status", "status": "running"})
 
     try:
-        from app.agents.graph import resume_workflow
+        from app.agents.graph import resume_workflow, checkpoint_exists
+
+        if not checkpoint_exists(task_id):
+            err = "任务工作流状态已丢失（服务重启或检查点不可用），无法恢复，请重新创建任务。"
+            logger.error("任务 %s 恢复失败：%s", task_id, err)
+            task_store.update(
+                task_id,
+                status="failed",
+                gate="",
+                gate_payload={},
+                error=err,
+            )
+            task_store.publish(task_id, {"type": "failed", "error": err})
+            return {"status": "failed", "error": err}
 
         decision = {"approved": bool(approved), "feedback": feedback or ""}
         final = resume_workflow(

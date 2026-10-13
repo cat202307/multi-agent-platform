@@ -99,12 +99,49 @@ def _config(task_id: str, on_step: Callable[..., None] | None) -> dict:
 
 
 def _pause_info(config: dict) -> dict | None:
-    """若图当前停在 interrupt 上，返回 interrupt 携带的 payload。"""
+    """若图当前停在审批门，返回该门的 payload。
+
+    优先读取 interrupt 自带的载荷；但部分 RedisSaver 版本
+    （如 langgraph-checkpoint-redis 0.5.x）不持久化 task.interrupts，
+    此时回退为通过检查点的 next 节点判断停在哪道门，并从当前状态重建
+    门数据（恢复本身不受影响）。
+    """
     snapshot = workflow.get_state(config)
     for task in snapshot.tasks:
         for intr in task.interrupts:
             return intr.value
+
+    values = snapshot.values or {}
+    nxt = snapshot.next or ()
+    if "plan_gate" in nxt:
+        return {
+            "gate": "plan",
+            "title": "计划审批",
+            "goal": values.get("goal", ""),
+            "plan": values.get("plan", []),
+        }
+    if "final_gate" in nxt:
+        return {
+            "gate": "final",
+            "title": "最终审批",
+            "draft": values.get("draft", ""),
+            "review_score": values.get("review_score"),
+        }
     return None
+
+
+def checkpoint_exists(task_id: str) -> bool:
+    """判断该任务是否仍保有可恢复的检查点。
+
+    人机协同的 resume 是另起 Celery 任务、可能落在不同 worker 进程；
+    若检查点降级到内存（MemorySaver）或被清理，get_state 会返回空状态，
+    此时若强行恢复会从规划节点重跑并因缺少 goal 而抛 KeyError。
+    """
+    config = _config(task_id, None)
+    snapshot = workflow.get_state(config)
+    if snapshot.values or snapshot.next:
+        return True
+    return False
 
 
 def _build_result(state_values: dict, config: dict) -> dict[str, Any]:
