@@ -139,6 +139,46 @@ kubectl kustomize k8s | kubectl apply -f -
 #   --from-literal=DEEPSEEK_API_KEY=<KEY>
 ```
 
+## 部署到服务器：开启接口鉴权（可选）
+
+本地开发默认**不启用**接口鉴权（`API_KEY` 留空，开箱即用）。把服务部署到公网 / 服务器时，建议开启，避免接口被陌生人随意调用。
+
+**1. 生成一个强随机密钥：**
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # 或：openssl rand -hex 32
+```
+
+**2. 写入根目录 `.env`**（与 `DEEPSEEK_API_KEY` 同文件，api 与 worker 都会加载）：
+
+```dotenv
+API_KEY=上一步生成的密钥
+RATE_LIMIT_PER_MINUTE=60        # 可选，限流阈值
+```
+
+> 也可在 `docker-compose.yml` 的 `api` 服务 `environment` 下加 `API_KEY: "..."`；鉴权只在 api 服务生效，worker 不对外提供 HTTP。
+
+**3. 让配置生效**（仅重建 api，不影响已在 Redis 里的任务）：
+
+```bash
+docker compose up -d api
+```
+
+**4. 前端填入同一个密钥**：打开页面，点左下角「API Key 设置」粘贴保存。密钥存在浏览器 localStorage，前端会在所有 `/api` 请求的 `X-API-Key` 头里自动携带；SSE（EventSource 无法自定义头）自动改用 `?api_key=` 携带。
+
+**5. 验证：**
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://<服务器IP>:8000/api/tasks                                # 未带 Key -> 401
+curl -s -o /dev/null -w "%{http_code}\n" -H "X-API-Key: <密钥>" http://<服务器IP>:8000/api/tasks         # 带 Key -> 200
+```
+
+行为说明：
+
+- 未配置 `API_KEY` 时鉴权关闭，直接可访问（本地开发）。
+- `/health`、`/docs`、`/openapi.json` 始终放行，便于健康检查与调试。
+- 公网建议进一步：前端经 Nginx 用 **HTTPS** 反代、只暴露必要端口、按需收紧 `RATE_LIMIT_PER_MINUTE`。
+
 ## 主要接口
 
 | 方法 | 路径 | 说明 |
@@ -185,7 +225,7 @@ pytest -q          # 40 个纯逻辑用例（切块 / RRF / 记忆 / 注册中�
 
 ## 安全加固
 
-- **API Key 鉴权**：配置 `API_KEY` 后，`/api` 请求需携带 `X-API-Key` 头；前端在侧边栏「API Key 设置」填入并保存在本地。SSE（EventSource 无法自定义头）通过 `?api_key=` 传递。`/health`、`/docs` 等公开路径放行；未配置 Key 时不启用（本地开发）。
+- **API Key 鉴权**：配置 `API_KEY` 后，`/api` 请求需携带 `X-API-Key` 头（SSE 走 `?api_key=`），未配置则不启用（本地开发）。完整的服务器开启步骤见「[部署到服务器：开启接口鉴权](#部署到服务器开启接口鉴权可选)」。
 - **限流**：基于 Redis 的固定窗口（`RATE_LIMIT_PER_MINUTE`，默认 60），按客户端 IP 计数，跨多 worker 一致，超限返回 429；限流组件异常时自动放行，不阻断服务。
 - **SSRF 防护**：`http_fetch` 解析目标主机后，用 `ipaddress` 拦截本机、私网、链路本地（含云元数据 `169.254.*`）、保留与多播地址；重定向目标同样校验，且只允许 http/https。
 - **子进程环境隔离**：MCP stdio 子进程默认只继承白名单环境变量（`PATH`/`SYSTEMROOT`/`TEMP` 等），不向其泄露主机 API Key，需显式传入的变量通过 `servers.json` 的 `env` 提供。
