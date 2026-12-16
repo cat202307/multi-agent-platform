@@ -4,6 +4,36 @@
 
 默认业务场景：**深度调研 → 报告生成**（规划 → 多源检索 → 分析 → 撰写 → 审校）。
 
+## 功能截图
+
+| 新建任务 | 任务历史 |
+| --- | --- |
+| ![新建任务](docs/screenshots/01-new-task.png) | ![任务历史](docs/screenshots/02-task-history.png) |
+
+**任务详情**：工作流流水线 + 执行轨迹（图中为 Reviewer 打回 Writer 返工 1 次后的完整流程）
+
+![任务详情](docs/screenshots/03-task-detail.png)
+
+**人机协同 · 计划审批门（Human-in-the-Loop）**：Planner 拆解的子任务计划，人工批准或填写修改意见驳回后才继续执行
+
+![计划审批门](docs/screenshots/04-plan-approval.png)
+
+**完整执行轨迹**：规划 → 调研 → 分析 → 撰写 → 审校 → 最终审批
+
+![执行轨迹](docs/screenshots/05-execution-trace.png)
+
+**最终报告**：审校评分 88、返工 1 次、约 7200 字
+
+![最终报告](docs/screenshots/06-final-report.png)
+
+| Agent 团队 | 工具库（3 个内置 + 8 个 MCP 工具） |
+| --- | --- |
+| ![Agent 团队](docs/screenshots/07-agents.png) | ![工具库](docs/screenshots/08-tools.png) |
+
+**评测报告**：5 个基准用例，成功率 100%、裁判综合分 88
+
+![评测报告](docs/screenshots/09-evaluation-report.png)
+
 ## 技术栈
 
 | 层 | 技术 |
