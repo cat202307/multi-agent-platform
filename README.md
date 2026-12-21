@@ -108,17 +108,20 @@ python -m app.mcp.remote_mcp_server   # 常驻监听 0.0.0.0:9000，端点 /mcp
 ```
 multi-agent-platform/
 ├── backend/
-│   └── app/
-│       ├── core/         # 配置、日志、异常、metrics、Redis
-│       ├── api/routes/   # 任务、Agent、文档、工具、metrics、健康检查
-│       ├── agents/       # Planner / 专职 Agent / LangGraph 图 / 工具循环
-│       ├── mcp/          # 工具抽象、注册中心、MCP 连接器、内置与演示工具
-│       ├── memory/       # 短期（滑窗）/ 长期（向量）记忆
-│       ├── rag/          # 嵌入、知识库（混合检索 + 重排）
-│       ├── workers/      # Celery 应用与工作流任务
-│       ├── evaluation/   # 报告质量裁判
-│       ├── schemas/      # Pydantic 模型
-│       └── services/     # LLM、任务服务、任务存储
+│   ├── app/
+│   │   ├── core/         # 配置、日志、异常、metrics、Redis
+│   │   ├── api/routes/   # 任务、Agent、文档、工具、metrics、健康检查
+│   │   ├── agents/       # Planner / 专职 Agent / LangGraph 图 / 工具循环
+│   │   ├── mcp/          # 工具抽象、注册中心、MCP 连接器、内置与演示工具
+│   │   ├── memory/       # 短期（滑窗）/ 长期（向量）记忆
+│   │   ├── rag/          # 嵌入、知识库（混合检索 + 重排）
+│   │   ├── workers/      # Celery 应用与工作流任务
+│   │   ├── evaluation/   # 报告质量裁判
+│   │   ├── schemas/      # Pydantic 模型
+│   │   └── services/     # LLM、任务服务、任务存储
+│   ├── tests/            # 44 个纯逻辑用例（pytest）
+│   ├── Dockerfile
+│   └── requirements.txt
 ├── frontend/             # Vue3 + Vite（流水线 / 历史 / 团队 / 工具库）
 ├── k8s/                  # Kubernetes manifests（Kustomize）
 ├── data/                 # 持久化（上传文件、向量库）
